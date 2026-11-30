@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 # <SETUP>
 
 # check if pwd is ~/.dotfiles
@@ -18,7 +20,7 @@ sudo pacman -Syuu --noconfirm
 # configure makepkg
 sudo cp -f root/etc/makepkg.conf /etc/
 
-# installing yay manually before using yay
+# installing yay manually before using yay, then configure yay
 git clone https://aur.archlinux.org/yay-bin.git
 (
   cd yay-bin || exit
@@ -26,6 +28,7 @@ git clone https://aur.archlinux.org/yay-bin.git
   sudo pacman -U --noconfirm -- *.pkg.tar.zst
 )
 rm -rf yay-bin
+mkdir -p ~/.config && ln -sf "$PWD"/config/yay ~/.config/yay
 
 # </SETUP>
 
@@ -41,9 +44,11 @@ yay -S --noconfirm --answerdiff=None --sudoloop                             \
     ttf-caladea ttf-carlito ttf-ia-writer ttf-jetbrains-mono-nerd           \
     ttf-liberation ttf-ms-fonts udiskie udisks2
 
-# install config files
-sudo rm /boot/loader/entries/* # remove default entries
+# remove default entries and install new ones
+find /boot/loader/entries -type f -maxdepth 0 -print0 | xargs -0 -r sudo rm
 sudo cp -rvf --no-preserve=mode,ownership root/boot/loader/* /boot/loader/
+
+# install config files
 sudo cp -rvf --no-preserve=mode,ownership root/etc/* /etc/
 
 # load new systemd units, now that config files are installed
@@ -56,7 +61,7 @@ sudo systemctl enable                                       \
     paccache.timer reflector.service swapfile.swap
 
 # build swapfile
-if [ -z "$CI" ]; then
+if [ -z "${CI:-}" ]; then
     # NOTE: multiple is `zswap.max_pool_percent` x 2.5 (assumed compression)
     swap_kib=$(awk '
         /^MemTotal:/ {
@@ -116,13 +121,12 @@ done
 sudo flatpak override --filesystem host-os:ro com.logseq.Logseq
 sudo flatpak override --env PYTHONPATH=/run/host/lib/python3.14/site-packages
 
-# install pi (and extensions)
+# install pi
 export BUN_INSTALL_CACHE_DIR="$HOME"/.cache/bun
 export BUN_INSTALL_BIN="$HOME"/.local/bin
 export BUN_INSTALL="${XDG_DATA_HOME:-"$HOME"/.local/share}"/bun
 export PATH="$PATH:$BUN_INSTALL_BIN"
 bun add -g --ignore-scripts @earendil-works/pi-coding-agent
-pi install git:github.com/earendil-works/pi-review
 
 # install config files
 mkdir -p ~/.config
@@ -162,5 +166,9 @@ crontab crontab.bak
 
 systemctl --user enable ssh-agent.socket
 systemctl --user enable podman.socket
+
+# install pi extensions
+# NOTE: this depends on the `npmCommand` field in `.pi/agent/settings.json`
+pi install git:github.com/earendil-works/pi-review
 
 # </USER>

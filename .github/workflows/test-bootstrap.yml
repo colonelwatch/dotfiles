@@ -47,6 +47,7 @@ jobs:
           --security-opt apparmor=unconfined
           --mount type=tmpfs,destination=/tmp
           --mount type=tmpfs,destination=/run
+          --mount type=tmpfs,destination=/boot/loader/entries
           --health-cmd "systemctl is-system-running"
           --health-interval 2s
           --health-timeout 1s
@@ -108,7 +109,8 @@ jobs:
           set -e
           login_sh_cmd=(
             systemd-run -G -P -p 'User="$MY_USER"' -p PAMName=login
-              -p 'WorkingDirectory="~"' /bin/sh '"$0"' '"$@"'
+              -p 'WorkingDirectory="~"' -p "Environment=MY_USER=$MY_USER"
+              -p "Environment=CI=$CI" /bin/sh '"$0"' '"$@"'
           )
           archlinux-sh -c "${login_sh_cmd[*]}" "$@"
           EOF
@@ -146,6 +148,20 @@ jobs:
       - name: Restore user ownership of yay package cache directory in archlinux
         run: chown -R "$MY_USER":"$MY_USER" /home/"$MY_USER"/.cache/yay
       - run: pacman --noconfirm -Syu base-devel git openssh wget pacman-contrib
+      - name: Add bwrap shim for stripping incompatible flatpak args
+        run: |
+          cat > /usr/local/bin/bwrap <<'EOF'
+          #!/bin/bash
+          args=()
+          for a in "$@"; do
+            case "$a" in
+              --disable-userns) ;;
+              *) args+=("$a") ;;
+            esac
+          done
+          exec /usr/bin/bwrap "${args[@]}"
+          EOF
+          chmod +x /usr/local/bin/bwrap
       - shell: archlinux-user-sh {0}
         run: cd .dotfiles && ./bootstrap
       - shell: archlinux-user-sh {0}
