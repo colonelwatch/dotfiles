@@ -64,6 +64,27 @@
               "presence_penalty": 1.5
             }
           }
+        },
+        {
+          "id": "Qwen4-35B-A3B-exl3",
+          "contextWindow": 1048576,
+          "maxTokens": 1048576,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "off",
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": "xhigh"
+          },
+          "samplingParamsByThinkingLevel": {
+            "off": {
+              "temperature": 0.7,
+              "top_p": 0.8,
+              "presence_penalty": 1.5
+            }
+          }
         }
       ]
     }
