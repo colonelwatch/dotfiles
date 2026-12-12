@@ -8,3 +8,6 @@
 
 # Neovim LTeX (LSP user data)
 .ltex/
+
+# user-level, project-local override of project AGENTS.md
+AGENTS.override.md
