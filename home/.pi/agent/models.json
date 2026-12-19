@@ -6,66 +6,6 @@
       "apiKey": "no-api-key",
       "models": [
         {
-          "id": "Ornith-1.5-35B-A3B-EXL3-4bpw",
-          "contextWindow": 262144,
-          "maxTokens": 262144,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": null,
-            "medium": "medium",
-            "high": null
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5
-            }
-          }
-        },
-        {
-          "id": "Swift-1.5-Qwen3.8-27B-EXL3",
-          "contextWindow": 262144,
-          "maxTokens": 262144,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": "xhigh"
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5
-            }
-          }
-        },
-        {
-          "id": "Qwen3.8-Flash-Next-exl3",
-          "contextWindow": 262144,
-          "maxTokens": 262144,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": "xhigh"
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5
-            }
-          }
-        },
-        {
           "id": "Qwen4-35B-A3B-exl3",
           "contextWindow": 1048576,
           "maxTokens": 1048576,

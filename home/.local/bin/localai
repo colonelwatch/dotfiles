@@ -40,8 +40,8 @@ TABBYAPI_SHA: Final[str] = "9c601088440e225979cc217473a767878beb024b"
 TABBYAPI_URL: Final[str] = "https://github.com/theroyallab/tabbyAPI.git"
 SHARP_SHA: Final[str] = "553ae5d46cc2e28554ff525d54fde7be60f54498"
 
-DECISIONS_CUDA_DEVICES: Final[list[str]] = [  # RTX 2060
-    "GPU-fb4c16df-3aab-5891-65e2-727aa49bc210"
+DECISIONS_CUDA_DEVICES: Final[list[str]] = [  # RTX 3060
+    "GPU-719ac807-6ee4-ef1e-6251-5a045ac3bc62"
 ]
 LLAMA_SERVER_NAME: Final[str] = "llama-server"
 DECISIONS_HF_REPO: Final[str] = "mradermacher/elephant-1-GGUF"
