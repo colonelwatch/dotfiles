@@ -36,9 +36,9 @@ CUDA_DEVICES: Final[list[str]] = [  # triple Nvidia A2s in Sonnet Echo III
 ]
 PYTHON_VER: Final[tuple[int, int, int]] = (3, 14, 8)
 TABBYAPI_NAME: Final[str] = "tabbyAPI"
-TABBYAPI_SHA: Final[str] = "5c1dcef04a1049481a7f1aad4b27a51f396f51f1"
+TABBYAPI_SHA: Final[str] = "9c601088440e225979cc217473a767878beb024b"
 TABBYAPI_URL: Final[str] = "https://github.com/theroyallab/tabbyAPI.git"
-SHARP_SHA: Final[str] = "6a78b888557f8c9987f51bca98d02d8f69682044"
+SHARP_SHA: Final[str] = "553ae5d46cc2e28554ff525d54fde7be60f54498"
 
 DECISIONS_CUDA_DEVICES: Final[list[str]] = [  # RTX 2060
     "GPU-fb4c16df-3aab-5891-65e2-727aa49bc210"
@@ -198,15 +198,18 @@ class Install(BaseFrozenSettings):
             ).stdout
         )
         sharp_path = Path(sharp_download_json["path"])
-        template_path = sharp_path / "chat_template.jinja"
-        if not template_path.exists():
-            raise RuntimeError(
-                "Qwen-Sharp-Chat-Templates downloaded but "
-                "'chat_template.jinja' was not found"
-            )
-        _replace_symlink(
-            env.tabbyapi_repo / "templates/sharp.jinja", template_path.resolve()
-        )
+        for src_relpath, dst_name in [
+            ("chat_template.jinja", "sharp.jinja"),
+            ("qwen4/chat_template.jinja", "sharp_qwen4.jinja"),
+        ]:
+            src_path = sharp_path / src_relpath
+            dst_path = env.tabbyapi_repo / "templates" / dst_name
+            if not src_path.exists():
+                raise RuntimeError(
+                    "Qwen-Sharp-Chat-Templates downloaded but "
+                    f"'{src_relpath}' was not found"
+                )
+            _replace_symlink(dst_path, src_path.resolve())
 
         # set up TabbyAPI virtual environment
         pyenv = shutil.which("pyenv")

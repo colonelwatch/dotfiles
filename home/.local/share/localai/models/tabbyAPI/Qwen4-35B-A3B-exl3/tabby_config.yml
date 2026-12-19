@@ -1,6 +1,7 @@
 model:
-  cache_size: 1048576
+  cache_size: 2097152
   cache_mode: Q4
+  prompt_template: sharp_qwen4
   sampling:
     override_preset: safe_defaults
     temperature:
@@ -12,3 +13,9 @@ model:
     min_p:
       override: 0.0
       force: true
+draft_model:
+  draft_mode: model
+  draft_model_name: Qwen4-35B-A3B-DFlash2-exl3-4.0bpw
+  draft_cache_mode: Q8
+  draft_num_tokens: 7
+  draft_confidence: 0.40
