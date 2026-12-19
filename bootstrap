@@ -46,10 +46,10 @@ yay -S --noconfirm --answerdiff=None --sudoloop                             \
 
 # remove default entries and install new ones
 find /boot/loader/entries -maxdepth 1 -type f -print0 | xargs -0 -r sudo rm
-sudo cp -rvf --no-preserve=mode,ownership root/boot/loader/* /boot/loader/
+sudo cp -Rvf --no-preserve=mode,ownership root/boot/loader/* /boot/loader/
 
 # install config files
-sudo cp -rvf --no-preserve=mode,ownership root/etc/* /etc/
+sudo cp -Rvf --no-preserve=mode,ownership root/etc/* /etc/
 
 # load new systemd units, now that config files are installed
 sudo systemctl daemon-reload
@@ -147,7 +147,7 @@ mkdir -p ~/.local/share/applications && \
 mkdir -p ~/.pi/agent && ln -sf "$PWD"/home/.pi/agent/* ~/.pi/agent/
 
 # copy in home files by hand
-mkdir -p ~/.var/app && cp -r -f "$PWD"/home/.var/app/* ~/.var/app/
+mkdir -p ~/.var/app && cp -Rvf "$PWD"/home/.var/app/* ~/.var/app/
 
 # libvirt is actually a root service!
 sudo cp -f root/etc/libvirt/libvirtd.conf /etc/libvirt/ 
