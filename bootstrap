@@ -171,4 +171,7 @@ systemctl --user enable podman.socket
 # NOTE: this depends on the `npmCommand` field in `.pi/agent/settings.json`
 pi install git:github.com/earendil-works/pi-review
 
+# install gh extensions
+gh extension install github/gh-stack
+
 # </USER>
