@@ -13,6 +13,7 @@ model:
     min_p:
       override: 0.0
       force: true
+  reasoning_budget_tokens: 262144
 draft_model:
   draft_mode: model
   draft_model_name: Qwen4-35B-A3B-DFlash2-exl3-4.0bpw
