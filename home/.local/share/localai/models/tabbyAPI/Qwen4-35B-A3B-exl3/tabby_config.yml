@@ -1,6 +1,6 @@
 model:
-  cache_size: 2097152
-  cache_mode: Q4
+  cache_size: 1048576
+  cache_mode: Q8
   prompt_template: sharp_qwen4
   sampling:
     override_preset: safe_defaults
