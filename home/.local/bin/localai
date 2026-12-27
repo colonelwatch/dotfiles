@@ -36,7 +36,7 @@ CUDA_DEVICES: Final[list[str]] = [  # triple Nvidia A2s in Sonnet Echo III
 ]
 PYTHON_VER: Final[tuple[int, int, int]] = (3, 14, 8)
 TABBYAPI_NAME: Final[str] = "tabbyAPI"
-TABBYAPI_SHA: Final[str] = "9c601088440e225979cc217473a767878beb024b"
+TABBYAPI_SHA: Final[str] = "263a74089a418e02405573278d215287511dbe5d"
 TABBYAPI_URL: Final[str] = "https://github.com/theroyallab/tabbyAPI.git"
 SHARP_SHA: Final[str] = "553ae5d46cc2e28554ff525d54fde7be60f54498"
 
