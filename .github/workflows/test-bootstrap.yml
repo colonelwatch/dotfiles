@@ -147,15 +147,14 @@ jobs:
           if [ -f .yay-pkg.tar ]; then
             docker cp .yay-pkg.tar "$ARCHLINUX_ID":/var/tmp/yay-pkg.tar
           fi
-      - name: Restore user ownership of yay package cache directory in archlinux
-        run: chown -R "$MY_USER":"$MY_USER" /home/"$MY_USER"/.cache/yay
       - run: pacman --noconfirm -Syu base-devel git openssh wget pacman-contrib
       # NOTE: actions/cache's tar can't carry atimes, so the cache travels in a
       #       wrapper tarball whose pax atime headers only bsdtar restores.
       - name: Unwrap yay cache in archlinux
         run: |
           [ -f /var/tmp/yay-pkg.tar ] || exit 0
-          bsdtar -xf /var/tmp/yay-pkg.tar -C /home/"$MY_USER"/.cache/yay
+          bsdtar -xf /var/tmp/yay-pkg.tar -C /home/"$MY_USER"/.cache/yay \
+            || exit 1
           rm -f /var/tmp/yay-pkg.tar
       - name: Add bwrap shim for stripping incompatible flatpak args
         run: |
