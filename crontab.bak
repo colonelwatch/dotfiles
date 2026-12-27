@@ -1,3 +1,4 @@
 0 4 * * * bash ~/Automations/run_rsync.sh
 0 * * * * bash -c "cd ~/Automations/anti_burn_in && python3 ./inc_counters.py"
 0 3 * * * trash-empty 30
+0 3 * * * yaycache -rk3 && yaycache --remove-build-files --min-mtime '30 days ago' -rk3 antigravity-cli ltspice && yaycache --remove-uninstalled-dirs -ruk0
