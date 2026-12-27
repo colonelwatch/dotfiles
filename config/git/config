@@ -15,3 +15,5 @@
 [hook "pi-trailer"]
 	command = "sh -c 'if [ -n \"$PI_MODEL\" ] && [ \"$1\" != merge ] && [ \"$1\" != squash ]; then git interpret-trailers --if-exists addIfDifferent --trailer \"Co-Authored-By: $PI_MODEL <noreply@pi.dev>\" --in-place -- \"$0\"; fi'"
 	event = prepare-commit-msg
+[includeIf "hasconfig:remote.*.url:git@hf.co:*/**"]
+	path = config.d/hf.conf
