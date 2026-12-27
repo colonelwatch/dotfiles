@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: |
           rm -rf .pacman-pkg && mkdir .pacman-pkg
-          rm -rf .yay-pkg && mkdir .yay-pkg
+          rm -rf .yay-pkg.tar
       - name: Prepare yay package cache directory in archlinux
         shell: archlinux-user-sh {0}
         run: mkdir -p .cache/yay
@@ -135,19 +135,28 @@ jobs:
         with:
           path: |
             .pacman-pkg
-            .yay-pkg
-          key: bootstrap-pkg-v1-${{ github.ref_name }}-${{ github.run_id }}
+            .yay-pkg.tar
+          key: bootstrap-pkg-v2-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
-            bootstrap-pkg-v1-${{ github.ref_name }}-
-            bootstrap-pkg-v1-
+            bootstrap-pkg-v2-${{ github.ref_name }}-
+            bootstrap-pkg-v2-
       - name: Move restored caches into archlinux
         shell: bash
         run: |
           docker cp .pacman-pkg/. "$ARCHLINUX_ID":/var/cache/pacman/pkg/
-          docker cp .yay-pkg/. "$ARCHLINUX_ID":/home/"$MY_USER"/.cache/yay/
+          if [ -f .yay-pkg.tar ]; then
+            docker cp .yay-pkg.tar "$ARCHLINUX_ID":/var/tmp/yay-pkg.tar
+          fi
       - name: Restore user ownership of yay package cache directory in archlinux
         run: chown -R "$MY_USER":"$MY_USER" /home/"$MY_USER"/.cache/yay
       - run: pacman --noconfirm -Syu base-devel git openssh wget pacman-contrib
+      # NOTE: actions/cache's tar can't carry atimes, so the cache travels in a
+      #       wrapper tarball whose pax atime headers only bsdtar restores.
+      - name: Unwrap yay cache in archlinux
+        run: |
+          [ -f /var/tmp/yay-pkg.tar ] || exit 0
+          bsdtar -xf /var/tmp/yay-pkg.tar -C /home/"$MY_USER"/.cache/yay
+          rm -f /var/tmp/yay-pkg.tar
       - name: Add bwrap shim for stripping incompatible flatpak args
         run: |
           cat > /usr/local/bin/bwrap <<'EOF'
@@ -172,19 +181,26 @@ jobs:
         shell: archlinux-user-sh {0}
         run: |
           yaycache -rk1
-          yaycache --remove-build-files -rk1 antigravity-cli ltspice
+          yaycache --remove-build-files -rk1 --min-atime '1 day ago' \
+            antigravity-cli ltspice
           yaycache --remove-uninstalled-dirs -ruk0
+      # NOTE: --atime-preserve keeps tar's reads from touching atimes; the
+      #       wrapper then stores each file's true atime beside its mtime.
+      - name: Wrap yay cache in archlinux
+        run: |
+          tar --posix --atime-preserve -cf /var/tmp/yay-pkg.tar \
+            -C /home/"$MY_USER"/.cache/yay .
       - name: Move pruned cache out of archlinux
         shell: bash
         run: |
           rm -rf .pacman-pkg && mkdir .pacman-pkg && \
             docker cp "$ARCHLINUX_ID":/var/cache/pacman/pkg/. .pacman-pkg/
-          rm -rf .yay-pkg && mkdir .yay-pkg && \
-            docker cp "$ARCHLINUX_ID":/home/"$MY_USER"/.cache/yay/. .yay-pkg/
+          rm -rf .yay-pkg.tar && \
+            docker cp "$ARCHLINUX_ID":/var/tmp/yay-pkg.tar .yay-pkg.tar
       - name: Save pacman package cache
         uses: actions/cache/save@v6
         with:
           path: |
             .pacman-pkg
-            .yay-pkg
-          key: bootstrap-pkg-v1-${{ github.ref_name }}-${{ github.run_id }}
+            .yay-pkg.tar
+          key: bootstrap-pkg-v2-${{ github.ref_name }}-${{ github.run_id }}
