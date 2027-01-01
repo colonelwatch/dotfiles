@@ -6,7 +6,7 @@
       "apiKey": "no-api-key",
       "models": [
         {
-          "id": "Qwen4-35B-A3B-exl3",
+          "id": "Swift-Qwen4-35B-A3B-EXL3",
           "contextWindow": 1048576,
           "maxTokens": 393216,
           "reasoning": true,
