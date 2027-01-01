@@ -4,7 +4,6 @@
 # TODO: document and add short options
 # TODO: configure and run ruff before committing (do it through PEP 723? or not?)
 
-import json
 import os
 import shutil
 import subprocess
@@ -38,7 +37,6 @@ PYTHON_VER: Final[tuple[int, int, int]] = (3, 14, 8)
 TABBYAPI_NAME: Final[str] = "tabbyAPI"
 TABBYAPI_SHA: Final[str] = "263a74089a418e02405573278d215287511dbe5d"
 TABBYAPI_URL: Final[str] = "https://github.com/theroyallab/tabbyAPI.git"
-SHARP_SHA: Final[str] = "553ae5d46cc2e28554ff525d54fde7be60f54498"
 
 DECISIONS_CUDA_DEVICES: Final[list[str]] = [  # RTX 3060
     "GPU-719ac807-6ee4-ef1e-6251-5a045ac3bc62"
@@ -177,39 +175,6 @@ class Install(BaseFrozenSettings):
         else:
             _run(git, "fetch", cwd=env.tabbyapi_repo)
             _run(git, "checkout", TABBYAPI_SHA, cwd=env.tabbyapi_repo)
-
-        hf = shutil.which("hf")
-        if not hf:
-            sys.exit("error: hf not found")
-        sharp_download_json = json.loads(
-            subprocess.run(
-                [
-                    hf,
-                    "download",
-                    "--revision",
-                    SHARP_SHA,
-                    "--format",
-                    "json",
-                    "peculiar-ragdoll/Qwen-Sharp-Chat-Templates",
-                ],
-                capture_output=True,
-                check=True,
-                text=True,
-            ).stdout
-        )
-        sharp_path = Path(sharp_download_json["path"])
-        for src_relpath, dst_name in [
-            ("chat_template.jinja", "sharp.jinja"),
-            ("qwen4/chat_template.jinja", "sharp_qwen4.jinja"),
-        ]:
-            src_path = sharp_path / src_relpath
-            dst_path = env.tabbyapi_repo / "templates" / dst_name
-            if not src_path.exists():
-                raise RuntimeError(
-                    "Qwen-Sharp-Chat-Templates downloaded but "
-                    f"'{src_relpath}' was not found"
-                )
-            _replace_symlink(dst_path, src_path.resolve())
 
         # set up TabbyAPI virtual environment
         pyenv = shutil.which("pyenv")
