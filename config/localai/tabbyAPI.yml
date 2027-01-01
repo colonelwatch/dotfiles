@@ -113,10 +113,12 @@ model:
   use_as_default:
     - tensor_parallel
     - tensor_parallel_backend
+    - gpu_split_auto
     - autosplit_reserve
     - cache_mode
     - vision
     - vision_offload
+    - warmup
     - draft_mode
     - draft_cache_mode
     - dynamic_draft
@@ -153,7 +155,7 @@ model:
 
   # Automatically allocate resources to GPUs (default: True).
   # Not parsed for single GPU users.
-  gpu_split_auto: false
+  gpu_split_auto: true
 
   # Reserve VRAM used when loading a model (default: 96 MB on GPU 0).
   # Represented as an array of MB per GPU.
